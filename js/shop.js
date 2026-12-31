@@ -70,7 +70,7 @@
   $('.bag-close').addEventListener('click', () => bag.close());
   bag.addEventListener('click', (e) => { if (e.target === bag) bag.close(); });
   // For the payment: what is in the bag. After it, the bag is empty
-  window.blinkShop = { order: () => ({ items, key: JSON.stringify(items) }) };
+  window.blinkShop = { order: () => ({ items, key: JSON.stringify(items), usd: items.reduce((n, i) => n + i.n * price(i), 0), parts: items.map((i) => ({ kind: thing(i.id).dataset.ship, n: i.n })) }) };
   document.addEventListener('shop:paid', () => { if (items.length) { items = []; save(); draw(); } });
   // The last step while the shop isn't open: nothing is ordered yet, and the bag says so
   if ($('.bag-last')) $('.bag-pay').addEventListener('click', () => { const last = $('.bag-last'); last.hidden = false; last.scrollIntoView({ block: 'end' }); });
