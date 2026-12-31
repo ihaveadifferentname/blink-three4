@@ -98,6 +98,24 @@
     });
   }
 
+  // ---- The list at the side of a long text shows which part somebody is reading. The developer pages do this in dev-mode.js.
+  const list = $('[data-reading]');
+  if (list) {
+    const marks = $$('a', list).map((a) => [a, document.getElementById(decodeURIComponent(a.hash.slice(1)))]).filter(([, head]) => head);
+    const mark = () => {
+      const edge = Math.min(260, innerHeight * 0.35), here = (marks.findLast(([, head]) => head.getBoundingClientRect().top < edge) ?? marks[0])?.[0];
+      if (!here || here.hasAttribute('aria-current')) return;
+      for (const [a] of marks) if (a === here) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+      if (list.scrollHeight <= list.clientHeight + 4 || list.matches(':hover')) return;
+      // a list longer than the window goes along, with the parts before and after the marked one in sight
+      const up = here.offsetTop - 70, down = here.offsetTop + here.offsetHeight + 70 - list.clientHeight;
+      if (list.scrollTop > up || list.scrollTop < down) list.scrollTo({ top: list.scrollTop > up ? up : down, behavior: still.matches ? 'instant' : 'smooth' });
+    };
+    let soon = 0;
+    addEventListener('scroll', () => { soon ||= requestAnimationFrame(() => { soon = 0; mark(); }); }, { passive: true });
+    mark();
+  }
+
   // ---- Blog lists go on by themselves: the next page is loaded shortly before the end of this one.
   // Without JavaScript, or if something goes wrong, the links to the next page stay.
   // The posts come in bands of color (PostBands.astro). A band can begin on one page and go on on the next.

@@ -30,8 +30,9 @@
       if (here === a.hasAttribute('aria-current')) continue;
       if (!here) { a.removeAttribute('aria-current'); continue; }
       a.setAttribute('aria-current', 'location');
-      const list = a.closest('[data-spy]'); // a long list goes along
-      if (list.scrollHeight > list.clientHeight + 4) list.scrollTop = a.offsetTop - list.clientHeight / 2;
+// The list stands still while somebody scrolls the page. Only when it is longer than its place and this line is hidden, it moves just far enough.
+      const list = a.closest('[data-spy]'), up = a.offsetTop - 6, down = a.offsetTop + a.offsetHeight + 6 - list.clientHeight;
+      if (list.scrollTop > up || list.scrollTop < down) list.scrollTo({ top: list.scrollTop > up ? up : down, behavior: still.matches ? 'instant' : 'smooth' });
     }
   };
   let soon = 0;
