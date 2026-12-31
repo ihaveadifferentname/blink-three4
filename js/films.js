@@ -84,8 +84,10 @@
       this.finger.setAttribute('transform', `translate(${x} ${y})`);
       await this.move(dot, [{ opacity: 0 }, { opacity: 1 }], 180, { fill: 'forwards' });
       const way = [{ transform: 'translateX(0px)' }, { transform: `translateX(${by}px)` }], pull = { easing: 'cubic-bezier(0.5, 0, 0.3, 1)' };
+      thumb.classList.add('held');
       this.move(dot, way, 620, pull);
       await this.move(thumb, way, 620, pull);
+      thumb.classList.remove('held');
       thumb.style.transform = `translateX(${by}px)`;
       dot.getAnimations().forEach((m) => m.cancel());
       await this.wait(180);
