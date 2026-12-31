@@ -1,5 +1,5 @@
 // The bag of the shop. It stays in the browser of the visitor (localStorage) and is sent nowhere.
-// There is no payment yet: the last button says so. When the shop opens, a Lightning invoice belongs there.
+// The payment is switched off (`pay` in src/data/shop.json): the last button says so. When it is on, src/scripts/shop-pay.ts takes over from there.
 (() => {
   const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const bag = $('.bag'), open = $('.bag-open'), KEY = 'blink-shop-bag';
@@ -11,7 +11,11 @@
   // The circular economies have a shirt and a cap on one card: `what` says which one, with its own price
   const what = (i, t = thing(i.id)) => $(`[name="what"][value="${i.what}"]`, t)?.dataset, price = (i) => +(what(i) ?? thing(i.id).dataset).price;
   let items = read();
-  const same = (a, b) => a.id === b.id && a.what === b.what && a.color === b.color && a.size === b.size && a.lang === b.lang;
+  const same = (a, b) => a.id === b.id && a.what === b.what && a.color === b.color && a.size === b.size && a.who === b.who && a.lang === b.lang;
+
+  // Kids and babies have their own sizes; what is for adults is written as before
+  const fit = (form) => { const who = form.get('who') ?? 'adults', size = form.get('what') === 'cap' ? null : form.get(`size-${who}`); return size ? { size, who: who === 'adults' ? undefined : who } : {}; };
+  const choice = (i, t) => $(`[name="who"][value="${i.who}"]`, t)?.dataset, sizeWords = (i, t) => (i.who ? `${choice(i, t)?.words}, ${i.size} ${$(`.sizes-${i.who}`, t)?.dataset.unit}` : i.size);
 
   function draw() {
     const count = items.reduce((n, i) => n + i.n, 0), sum = items.reduce((n, i) => n + i.n * price(i), 0);
@@ -22,16 +26,18 @@
     old.replaceWith(badge);
     $('.bag-empty').hidden = count > 0;
     $('.bag-end').hidden = !count;
-    $('.bag-last').hidden = true;
+    if ($('.bag-last')) $('.bag-last').hidden = true;
+    document.dispatchEvent(new CustomEvent('shop:changed'));
     $('.bag-total b').textContent = `$${sum}`;
     $('.bag-list').replaceChildren(...items.map((i) => {
       const row = $('template', bag).content.firstElementChild.cloneNode(true), t = thing(i.id), pic = $(i.what ? `.garment-${i.what}` : '.thing-pic, .turntable > img', t)?.cloneNode(true);
       const [less, more] = $$('.bag-count button', row), change = (n) => { i.n += n; items = items.filter((x) => x.n > 0); save(); draw(); };
       if (pic) $('.bag-pic', row).append(pic);
       if (i.lang) $('.bag-pic', row).dataset.ask = i.lang;
+      if (i.who) $('.bag-pic', row).classList.add(`for-${i.who}`);
       if (i.color) $('.bag-pic', row).classList.add(`cloth-${i.color}`);
       $('strong', row).textContent = t.dataset.name;
-      $('.bag-words > span', row).textContent = [what(i, t)?.words ?? t.dataset.kind, $(`[name="color"][value="${i.color}"]`, t)?.dataset.words, i.size, $(`option[value="${i.lang}"]`, t)?.textContent].filter(Boolean).join(', ');
+      $('.bag-words > span', row).textContent = [choice(i, t)?.kind ?? what(i, t)?.words ?? t.dataset.kind, $(`[name="color"][value="${i.color}"]`, t)?.dataset.words, sizeWords(i, t), $(`option[value="${i.lang}"]`, t)?.textContent].filter(Boolean).join(', ');
       $('.bag-count b', row).textContent = i.n;
       $('.bag-price', row).textContent = `$${i.n * price(i)}`;
       less.addEventListener('click', () => change(-1));
@@ -44,7 +50,7 @@
   $$('.thing').forEach((t) => {
     t.addEventListener('submit', (e) => {
       e.preventDefault();
-      const form = new FormData(t), one = { id: t.dataset.id, color: form.get('color') ?? undefined, what: form.get('what') ?? undefined, size: (form.get('what') !== 'cap' && form.get('size')) || undefined, lang: form.get('lang') ?? undefined, n: 1 }, there = items.find((i) => same(i, one));
+      const form = new FormData(t), one = { id: t.dataset.id, color: form.get('color') ?? undefined, what: form.get('what') ?? undefined, ...fit(form), lang: form.get('lang') ?? undefined, n: 1 }, there = items.find((i) => same(i, one));
       if (there) there.n++; else items.push(one);
       save();
       draw();
@@ -63,8 +69,11 @@
   open.addEventListener('click', () => { draw(); bag.showModal(); });
   $('.bag-close').addEventListener('click', () => bag.close());
   bag.addEventListener('click', (e) => { if (e.target === bag) bag.close(); });
+  // For the payment: what is in the bag, in words. After it, the bag is empty
+  window.blinkShop = { order: () => ({ sum: items.reduce((n, i) => n + i.n * price(i), 0), lines: items.map((i, k) => { const row = $$('.bag-list li')[k]; return `${i.n} × ${$('strong', row).textContent}, ${$('.bag-words > span', row).textContent}`; }) }) };
+  document.addEventListener('shop:paid', () => { items = []; save(); draw(); });
   // The last step: nothing is ordered yet. What exists today gets its link to the shop at blinkstuff.com
-  $('.bag-pay').addEventListener('click', () => {
+  if ($('.bag-last')) $('.bag-pay').addEventListener('click', () => {
     const last = $('.bag-last'), order = $('.bag-order'), real = [...new Set(items.map((i) => i.id))].map(thing).filter((t) => t.dataset.page);
     $$('a', order).forEach((a) => a.remove());
     real.forEach((t) => { const a = document.createElement('a'); a.href = `https://blinkstuff.com/product/${t.dataset.page}`; a.target = '_blank'; a.rel = 'noopener'; a.textContent = `${t.dataset.name}, ${t.dataset.kind}`; order.append(a); });
