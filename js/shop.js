@@ -26,7 +26,7 @@
     $('.bag-total b').textContent = `$${sum}`;
     $('.bag-list').replaceChildren(...items.map((i) => {
       const row = $('template', bag).content.firstElementChild.cloneNode(true), t = thing(i.id), pic = $(i.what ? `.garment-${i.what}` : '.thing-pic, .turntable > img', t)?.cloneNode(true);
-      const [less, more] = $$('button', row), change = (n) => { i.n += n; items = items.filter((x) => x.n > 0); save(); draw(); };
+      const [less, more] = $$('.bag-count button', row), change = (n) => { i.n += n; items = items.filter((x) => x.n > 0); save(); draw(); };
       if (pic) $('.bag-pic', row).append(pic);
       if (i.lang) $('.bag-pic', row).dataset.ask = i.lang;
       if (i.color) $('.bag-pic', row).classList.add(`cloth-${i.color}`);
@@ -36,6 +36,7 @@
       $('.bag-price', row).textContent = `$${i.n * price(i)}`;
       less.addEventListener('click', () => change(-1));
       more.addEventListener('click', () => change(1));
+      $('.bag-out', row).addEventListener('click', () => change(-i.n));
       return row;
     }));
   }
@@ -54,6 +55,11 @@
       b.wait = setTimeout(() => { b.textContent = words; b.classList.remove('is-in'); }, 1300);
     });
   });
+  $('.bag-clear').addEventListener('click', () => { items = []; save(); draw(); $('.bag-close').focus(); });
+  // The same bag in every tab, and also when somebody comes back to this page
+  const again = () => { items = read(); draw(); };
+  addEventListener('storage', (e) => { if (e.key === KEY || e.key === null) again(); });
+  addEventListener('pageshow', (e) => { if (e.persisted) again(); });
   open.addEventListener('click', () => { draw(); bag.showModal(); });
   $('.bag-close').addEventListener('click', () => bag.close());
   bag.addEventListener('click', (e) => { if (e.target === bag) bag.close(); });
