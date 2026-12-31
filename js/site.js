@@ -87,7 +87,7 @@
       if (!logo.classList.contains(world)) logo.className = `logo ${world}`;
     };
     let soon = 0;
-    addEventListener('scroll', () => { soon ||= requestAnimationFrame(() => { soon = 0; paint(); }); }, { passive: true });
+    addEventListener('scroll', () => { soon ||= requestAnimationFrame(() => { soon = 0; paint(); }); }, { passive: true, capture: true }); // also when the page scrolls inside <body> (developer pages)
     paint();
     document.addEventListener('blink:more', () => { parts = all(); });
     // The developer pages change without a reload (dev-pages.js).

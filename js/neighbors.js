@@ -108,7 +108,7 @@
       p.dataset.lead = who;
       $$('.maybe', p).forEach((g) => { if (all || chance(0.45)) g.classList.add('is-here'); });
     };
-    const near = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { near.unobserve(e.target); show(e.target); } }), { rootMargin: '1800px 0px' });
+    const near = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { near.unobserve(e.target); show(e.target); } }), { rootMargin: '1800px 0px', scrollMargin: '1800px 0px' });
     free.forEach((p) => near.observe(p));
   }
 

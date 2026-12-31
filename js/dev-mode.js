@@ -6,7 +6,7 @@
   const root = document.documentElement, box = document.getElementById('dev-docs');
   if (!box) return;
   const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
-  const views = { show: $('.dev-show'), docs: box.content.firstElementChild }, still = matchMedia('(prefers-reduced-motion: reduce)');
+  const views = { show: $('.dev-show'), docs: box.content.firstElementChild };
   let now = 'show';
   box.remove();
   const press = (is) => $$('[data-dev-is]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.devIs === is));
@@ -16,11 +16,30 @@
     press(now);
   };
 
+  // ---- What scrolls: on wide screens the page inside <body>, so that the bar and the menus next to it can't move (text.css, "On wide screens").
+  // On small ones the window, as everywhere else. The arrow keys and the wheel over a menu move the page too.
+  const wide = matchMedia('(min-width: 1101px)'), body = document.body, still = matchMedia('(prefers-reduced-motion: reduce)');
+  const page = () => (wide.matches ? body : root), OUTSIDE = '.top, .dev-side, .docs-bar, .docs-side, .docs-toc';
+  const to = (top) => page().scrollTo({ top, behavior: 'instant' });
+  const frame = () => root.style.setProperty('--scrollbar', wide.matches ? `${innerWidth - body.clientWidth}px` : '0px');
+  const ready = () => { if (wide.matches && (!document.activeElement || document.activeElement === body)) body.focus({ preventScroll: true }); };
+  body.tabIndex = -1;
+  let place = 0;
+  wide.addEventListener('change', () => { const y = place; frame(); to(y); });
+  addEventListener('resize', frame);
+  addEventListener('scroll', (e) => { if (e.target === document || e.target === body) place = page().scrollTop; }, { passive: true, capture: true });
+  addEventListener('wheel', (e) => {
+    const out = wide.matches && !e.ctrlKey && !e.shiftKey && e.target.closest?.(OUTSIDE);
+    if (!out) return;
+    for (let x = e.target; x !== out.parentElement; x = x.parentElement) if (x.scrollHeight > x.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(x).overflowY)) return; // a long list scrolls itself
+    body.scrollBy({ top: e.deltaY * [1, 18, innerHeight][e.deltaMode], behavior: 'instant' });
+  }, { passive: true });
+
   // ---- Where somebody reads: the last heading that has reached the upper part of the window
   let marks = [];
   const heads = () => $$(now === 'docs' ? '.docs-text :is(h2, h3)[id]' : '.dev-parts > [id], .dev-type[id]');
   const reading = () => {
-    const end = innerHeight + scrollY >= root.scrollHeight - 4, edge = end ? innerHeight * 0.75 : Math.min(260, innerHeight * 0.35);
+    const p = page(), end = innerHeight + p.scrollTop >= p.scrollHeight - 4, edge = end ? innerHeight * 0.75 : Math.min(260, innerHeight * 0.35);
     return heads().findLast((x) => x.getBoundingClientRect().top < edge)?.id;
   };
   const mark = () => {
@@ -30,13 +49,13 @@
       if (here === a.hasAttribute('aria-current')) continue;
       if (!here) { a.removeAttribute('aria-current'); continue; }
       a.setAttribute('aria-current', 'location');
-// The list stands still while somebody scrolls the page. Only when it is longer than its place and this line is hidden, it moves just far enough.
+      // The list stands still while somebody scrolls the page. Only when it is longer than its place and this line is hidden, it moves just far enough.
       const list = a.closest('[data-spy]'), up = a.offsetTop - 6, down = a.offsetTop + a.offsetHeight + 6 - list.clientHeight;
       if (list.scrollTop > up || list.scrollTop < down) list.scrollTo({ top: list.scrollTop > up ? up : down, behavior: still.matches ? 'instant' : 'smooth' });
     }
   };
   let soon = 0;
-  addEventListener('scroll', () => { soon ||= requestAnimationFrame(() => { soon = 0; mark(); }); }, { passive: true });
+  addEventListener('scroll', () => { soon ||= requestAnimationFrame(() => { soon = 0; mark(); }); }, { passive: true, capture: true });
 
   // ---- The menu shows this page, also when it is far down in a long list
   const toHere = () => {
@@ -57,18 +76,18 @@
   addEventListener('resize', fit);
   document.fonts?.ready.then(fit);
 
-  const fresh = () => { fit(); marks = $$('[data-spy] a'); press(now); mark(); };
+  const fresh = () => { frame(); fit(); marks = $$('[data-spy] a'); press(now); mark(); };
 
   // ---- The switch. The same part of the page stays in front of the reader.
   const choose = (next) => {
     if (next === now) return;
-    const at = scrollY > 120 ? reading() : undefined;
+    const at = page().scrollTop > 120 ? reading() : undefined;
     try { localStorage.setItem('dev', next); } catch {}
     press(next);
     setTimeout(() => {
       put(next);
-      const to = at && document.getElementById(at);
-      if (to) to.scrollIntoView({ behavior: 'instant' }); else scrollTo({ top: 0, behavior: 'instant' });
+      const part = at && document.getElementById(at);
+      if (part) part.scrollIntoView({ behavior: 'instant' }); else to(0);
       document.dispatchEvent(new Event('blinkdev:page'));
       toHere();
       $$(`[data-dev-is='${next}']`).find((b) => b.offsetParent)?.focus({ preventScroll: true });
@@ -134,7 +153,7 @@
   });
 
   // for dev-pages.js and dev-tools.js
-  window.blinkDev = { views, toHere, shut: () => menu(false), has: (x) => x.isConnected || Object.values(views).some((v) => v.contains(x)) };
+  window.blinkDev = { views, toHere, page, to, ready, shut: () => menu(false), has: (x) => x.isConnected || Object.values(views).some((v) => v.contains(x)) };
   document.addEventListener('blinkdev:page', fresh);
   put(root.dataset.dev === 'docs' ? 'docs' : 'show');
   if (/Mac|iPhone|iPad/.test(navigator.platform)) $$('kbd', views.docs).forEach((k) => { k.textContent = '⌘ K'; });

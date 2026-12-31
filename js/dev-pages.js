@@ -3,7 +3,7 @@
    Loads only developer pages of this same site. Stores nothing and connects nowhere else.
    If anything is unexpected, the browser opens the page the normal way. */
 (() => {
-  const OK = /^(\/[a-z-]+)?\/(dev|api-reference)\/[a-z0-9-]+\/?$/, got = {}, { views, toHere, shut } = window.blinkDev ?? {};
+  const OK = /^(\/[a-z-]+)?\/(dev|api-reference)\/[a-z0-9-]+\/?$/, got = {}, { views, toHere, shut, page, to, ready } = window.blinkDev ?? {};
   if (!views) return;
   const $ = (s, el) => el.querySelector(s), $$ = (s, el) => [...el.querySelectorAll(s)];
   const kind = (p) => OK.exec(p)?.[2], first = kind(location.pathname);
@@ -15,9 +15,20 @@
   const places = {};
   let key = history.state?.k ?? `${Date.now()}`;
   history.replaceState({ ...history.state, k: key }, '');
-  addEventListener('scroll', () => { places[key] = scrollY; }, { passive: true });
-  addEventListener('pagehide', () => { history.scrollRestoration = 'auto'; });
-  const top = (y = 0) => scrollTo({ top: y, behavior: 'instant' });
+  const old = history.state?.y;
+  const keep = () => { if (page() === document.body && history.state?.y !== page().scrollTop) history.replaceState({ ...history.state, k: key, y: page().scrollTop }, ''); };
+  let rest = 0;
+  addEventListener('scroll', (e) => {
+    if (e.target !== document && e.target !== document.body) return;
+    places[key] = page().scrollTop;
+    clearTimeout(rest);
+    rest = setTimeout(keep, 200);
+  }, { passive: true, capture: true });
+  // The browser itself brings people back only to a place in the window, not to one inside <body>: so the place is kept with the history.
+  addEventListener('pagehide', () => { history.scrollRestoration = 'auto'; keep(); });
+  const top = (y = 0) => to(y);
+  if (old && page() === document.body) top(old);
+  ready();
   const spot = (hash) => { const e = hash && document.getElementById(decodeURIComponent(hash.slice(1))); if (e) e.scrollIntoView({ behavior: 'instant' }); else top(); };
 
   const both = (from, to, s) => { const a = $(s, from), b = $(s, to); if (!a || !b) throw new Error(s); return [a, document.adoptNode(b)]; };
@@ -39,7 +50,8 @@
     for (const a of new Set([...$$('a.dev-side-link', views.show), ...$$('.docs-side li > a', views.docs)])) if (new URL(a.href, location.href).pathname === here) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     for (let x = $('.docs-side a[aria-current=page]', views.docs)?.closest('details'); x; x = x.parentElement.closest('details')) x.open = true;
   }
-  function open(u, push, y) {
+  function open(u, push, y, byMouse) {
+    clearTimeout(rest);
     const mine = ++turn;
     load(u.pathname).then((text) => {
       if (mine !== turn) return;
@@ -53,6 +65,8 @@
       if (document.querySelector('.dev-menu-mobile.is-open')) document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
       document.dispatchEvent(new Event('blinkdev:page'));
       if (y === undefined) spot(u.hash); else top(y);
+      if (byMouse) document.activeElement?.blur();
+      ready();
       toHere();
     }).catch(() => { if (mine === turn) location.href = u.href; });
   }
@@ -65,11 +79,11 @@
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const u = target(e);
-    if (u) { e.preventDefault(); open(u, true); }
+    if (u) { e.preventDefault(); open(u, true, undefined, e.detail > 0); }
   });
   document.addEventListener('pointerover', (e) => { const u = target(e); if (u) load(u.pathname).catch(() => {}); });
   addEventListener('popstate', (e) => {
-    const known = e.state?.k, y = places[known];
+    const known = e.state?.k, y = places[known] ?? e.state?.y;
     if (!known) { key = `${Date.now()}`; history.replaceState({ k: key }, ''); return; } // a link to a part of this page: the browser goes there
     key = known;
     if (location.pathname !== here) open(new URL(location.href), false, y);
