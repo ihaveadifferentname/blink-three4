@@ -69,9 +69,9 @@
   open.addEventListener('click', () => { draw(); bag.showModal(); });
   $('.bag-close').addEventListener('click', () => bag.close());
   bag.addEventListener('click', (e) => { if (e.target === bag) bag.close(); });
-  // For the payment: what is in the bag, in words. After it, the bag is empty
-  window.blinkShop = { order: () => ({ sum: items.reduce((n, i) => n + i.n * price(i), 0), lines: items.map((i, k) => { const row = $$('.bag-list li')[k]; return `${i.n} × ${$('strong', row).textContent}, ${$('.bag-words > span', row).textContent}`; }) }) };
-  document.addEventListener('shop:paid', () => { items = []; save(); draw(); });
+  // For the payment: what is in the bag. After it, the bag is empty
+  window.blinkShop = { order: () => ({ items, key: JSON.stringify(items) }) };
+  document.addEventListener('shop:paid', () => { if (items.length) { items = []; save(); draw(); } });
   // The last step: nothing is ordered yet. What exists today gets its link to the shop at blinkstuff.com
   if ($('.bag-last')) $('.bag-pay').addEventListener('click', () => {
     const last = $('.bag-last'), order = $('.bag-order'), real = [...new Set(items.map((i) => i.id))].map(thing).filter((t) => t.dataset.page);
