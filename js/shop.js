@@ -27,24 +27,28 @@
     $('.bag-empty').hidden = count > 0;
     $('.bag-end').hidden = !count;
     if ($('.bag-last')) $('.bag-last').hidden = true;
-    document.dispatchEvent(new CustomEvent('shop:changed'));
     $('.bag-total b').textContent = `$${sum}`;
-    $('.bag-list').replaceChildren(...items.map((i) => {
-      const row = $('template', bag).content.firstElementChild.cloneNode(true), t = thing(i.id), pic = $(i.what ? `.garment-${i.what}` : '.thing-pic, .turntable > img', t)?.cloneNode(true);
-      const [less, more] = $$('.bag-count button', row), change = (n) => { i.n += n; items = items.filter((x) => x.n > 0); save(); draw(); };
-      if (pic) $('.bag-pic', row).append(pic);
-      if (i.lang) $('.bag-pic', row).dataset.ask = i.lang;
-      if (i.who) $('.bag-pic', row).classList.add(`for-${i.who}`);
-      if (i.color) $('.bag-pic', row).classList.add(`cloth-${i.color}`);
-      $('strong', row).textContent = t.dataset.name;
-      $('.bag-words > span', row).textContent = [choice(i, t)?.kind ?? what(i, t)?.words ?? t.dataset.kind, $(`[name="color"][value="${i.color}"]`, t)?.dataset.words, sizeWords(i, t), $(`option[value="${i.lang}"]`, t)?.textContent].filter(Boolean).join(', ');
-      $('.bag-count b', row).textContent = i.n;
-      $('.bag-price', row).textContent = `$${i.n * price(i)}`;
-      less.addEventListener('click', () => change(-1));
-      more.addEventListener('click', () => change(1));
-      $('.bag-out', row).addEventListener('click', () => change(-i.n));
-      return row;
-    }));
+    document.dispatchEvent(new CustomEvent('shop:changed')); // the payment adds the shipping to it
+    $('.bag-list').replaceChildren(...items.map((i) => line(i)));
+  }
+
+  // One line of the bag: picture, name, how many, price. `paid`: the same in the order that is paid, there nothing can be changed any more
+  function line(i, paid) {
+    const row = $('template', bag).content.firstElementChild.cloneNode(true), t = thing(i.id), pic = $(i.what ? `.garment-${i.what}` : '.thing-pic, .turntable > img', t)?.cloneNode(true);
+    const [less, more] = $$('.bag-count button', row), change = (n) => { i.n += n; items = items.filter((x) => x.n > 0); save(); draw(); };
+    if (pic) $('.bag-pic', row).append(pic);
+    if (i.lang) $('.bag-pic', row).dataset.ask = i.lang;
+    if (i.who) $('.bag-pic', row).classList.add(`for-${i.who}`);
+    if (i.color) $('.bag-pic', row).classList.add(`cloth-${i.color}`);
+    $('strong', row).textContent = t.dataset.name;
+    $('.bag-words > span', row).textContent = [choice(i, t)?.kind ?? what(i, t)?.words ?? t.dataset.kind, $(`[name="color"][value="${i.color}"]`, t)?.dataset.words, sizeWords(i, t), $(`option[value="${i.lang}"]`, t)?.textContent].filter(Boolean).join(', ');
+    $('.bag-count b', row).textContent = paid ? `× ${i.n}` : i.n;
+    $('.bag-price', row).textContent = `$${i.n * price(i)}`;
+    if (paid) { [less, more, $('.bag-out', row)].forEach((b) => b.remove()); return row; }
+    less.addEventListener('click', () => change(-1));
+    more.addEventListener('click', () => change(1));
+    $('.bag-out', row).addEventListener('click', () => change(-i.n));
+    return row;
   }
 
   $$('.thing').forEach((t) => {
@@ -69,8 +73,8 @@
   open.addEventListener('click', () => { draw(); bag.showModal(); });
   $('.bag-close').addEventListener('click', () => bag.close());
   bag.addEventListener('click', (e) => { if (e.target === bag) bag.close(); });
-  // For the payment: what is in the bag. After it, the bag is empty
-  window.blinkShop = { order: () => ({ items, key: JSON.stringify(items), usd: items.reduce((n, i) => n + i.n * price(i), 0), parts: items.map((i) => ({ kind: thing(i.id).dataset.ship, n: i.n })) }) };
+  // For the payment: what is in the bag, and the lines of an order that is paid. After it, the bag is empty
+  window.blinkShop = { order: () => ({ items, key: JSON.stringify(items), usd: items.reduce((n, i) => n + i.n * price(i), 0), parts: items.map((i) => ({ kind: thing(i.id).dataset.ship, n: i.n })) }), lines: (key) => JSON.parse(key).filter((i) => thing(i.id)).map((i) => line(i, true)) };
   document.addEventListener('shop:paid', () => { if (items.length) { items = []; save(); draw(); } });
   // The last step while the shop isn't open: nothing is ordered yet, and the bag says so
   if ($('.bag-last')) $('.bag-pay').addEventListener('click', () => { const last = $('.bag-last'); last.hidden = false; last.scrollIntoView({ block: 'end' }); });
