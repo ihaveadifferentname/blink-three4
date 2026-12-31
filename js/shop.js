@@ -72,15 +72,8 @@
   // For the payment: what is in the bag. After it, the bag is empty
   window.blinkShop = { order: () => ({ items, key: JSON.stringify(items) }) };
   document.addEventListener('shop:paid', () => { if (items.length) { items = []; save(); draw(); } });
-  // The last step: nothing is ordered yet. What exists today gets its link to the shop at blinkstuff.com
-  if ($('.bag-last')) $('.bag-pay').addEventListener('click', () => {
-    const last = $('.bag-last'), order = $('.bag-order'), real = [...new Set(items.map((i) => i.id))].map(thing).filter((t) => t.dataset.page);
-    $$('a', order).forEach((a) => a.remove());
-    real.forEach((t) => { const a = document.createElement('a'); a.href = `https://blinkstuff.com/product/${t.dataset.page}`; a.target = '_blank'; a.rel = 'noopener'; a.textContent = `${t.dataset.name}, ${t.dataset.kind}`; order.append(a); });
-    order.hidden = !real.length;
-    last.hidden = false;
-    last.scrollIntoView({ block: 'end' });
-  });
+  // The last step while the shop isn't open: nothing is ordered yet, and the bag says so
+  if ($('.bag-last')) $('.bag-pay').addEventListener('click', () => { const last = $('.bag-last'); last.hidden = false; last.scrollIntoView({ block: 'end' }); });
 
   // The question on the shirt changes with the language
   $$('.thing select[name="lang"]').forEach((s) => s.addEventListener('change', () => { s.form.dataset.ask = s.value; }));
