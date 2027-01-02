@@ -1,0 +1,49 @@
+{
+  "note": "The playful look of Blink is an experiment, not the main brand. Main brand: https://three4.duczko.com/brand/tokens.json",
+  "colors": {
+    "yellow": {
+      "ground": "#FFCF15",
+      "letters": "#141414",
+      "rays": "#FFBE0B",
+      "logo": "blink-logo-mono-black.svg"
+    },
+    "orange": {
+      "ground": "#FC5805",
+      "letters": "#141414",
+      "rays": "#FF7E1C",
+      "logo": "blink-logo-mono-white.svg"
+    },
+    "lime": {
+      "ground": "#84CD29",
+      "letters": "#141414",
+      "rays": "#97DC3F",
+      "logo": "blink-logo-mono-black.svg"
+    },
+    "green": {
+      "ground": "#12803F",
+      "letters": "#FFFFFF",
+      "rays": "#1D934D",
+      "logo": "blink-logo-mono-white.svg"
+    },
+    "sky": {
+      "ground": "#6FD3E9",
+      "letters": "#141414",
+      "rays": "#8BE0F2",
+      "logo": "blink-logo-mono-black.svg"
+    },
+    "blue": {
+      "ground": "#3553FF",
+      "letters": "#FFFFFF",
+      "rays": "#4A66FF",
+      "logo": "blink-logo-mono-white.svg"
+    },
+    "purple": {
+      "ground": "#5B3FD0",
+      "letters": "#FFFFFF",
+      "rays": "#6E55DD",
+      "logo": "blink-logo-mono-white.svg"
+    }
+  },
+  "black": "#141414",
+  "white": "#FFFFFF"
+}
