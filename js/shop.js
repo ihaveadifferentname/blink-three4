@@ -43,7 +43,7 @@
     $('strong', row).textContent = t.dataset.name;
     $('.bag-words > span', row).textContent = [choice(i, t)?.kind ?? what(i, t)?.words ?? t.dataset.kind, $(`[name="color"][value="${i.color}"]`, t)?.dataset.words, sizeWords(i, t), $(`option[value="${i.lang}"]`, t)?.textContent].filter(Boolean).join(', ');
     $('.bag-count b', row).textContent = paid ? `× ${i.n}` : i.n;
-    $('.bag-price', row).textContent = `$${i.n * price(i)}`;
+    $('.bag-price', row).textContent = `$${i.n * ((paid && i.cost) || price(i))}`; // `cost`: what it cost when it was ordered
     if (paid) { [less, more, $('.bag-out', row)].forEach((b) => b.remove()); return row; }
     less.addEventListener('click', () => change(-1));
     more.addEventListener('click', () => change(1));
