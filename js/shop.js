@@ -5,20 +5,22 @@
   const bag = $('.bag'), open = $('.bag-open'), KEY = 'blink-shop-bag';
   if (!bag?.showModal) return;
   document.documentElement.classList.add('js-shop');
-  const read = () => { try { const x = JSON.parse(localStorage.getItem(KEY) ?? '[]'); return Array.isArray(x) ? x.filter((i) => thing(i.id) && i.n > 0 && (!i.what || what(i))) : []; } catch { return []; } };
+  const read = () => { try { const x = JSON.parse(localStorage.getItem(KEY) ?? '[]'); return Array.isArray(x) ? x.filter((i) => thing(i.id) && i.n > 0 && (!i.what || what(i)) && (!i.pick || pick(i))) : []; } catch { return []; } };
   const thing = (id) => $$('.thing').find((t) => t.dataset.id === id);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {} };
   // The circular economies have a shirt and a cap on one card: `what` says which one, with its own price
   const what = (i, t = thing(i.id)) => $(`[name="what"][value="${i.what}"]`, t)?.dataset, price = (i) => +(what(i) ?? thing(i.id).dataset).price;
+  // A thing of a partner can have several designs: `pick`. Prices like $33.33: counted in cents
+  const pick = (i, t = thing(i.id)) => $(`[name="pick"][value="${i.pick}"]`, t)?.dataset, money = (x) => `$${x.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(x) ? 0 : 2, maximumFractionDigits: 2 })}`, cents = (x) => Math.round(x * 100) / 100, sum = () => cents(items.reduce((n, i) => n + i.n * price(i), 0));
   let items = read();
-  const same = (a, b) => a.id === b.id && a.what === b.what && a.color === b.color && a.size === b.size && a.who === b.who && a.lang === b.lang;
+  const same = (a, b) => a.id === b.id && a.what === b.what && a.pick === b.pick && a.color === b.color && a.size === b.size && a.who === b.who && a.lang === b.lang;
 
   // Kids and babies have their own sizes; what is for adults is written as before
   const fit = (form) => { const who = form.get('who') ?? 'adults', size = form.get('what') === 'cap' ? null : form.get(`size-${who}`); return size ? { size, who: who === 'adults' ? undefined : who } : {}; };
-  const choice = (i, t) => $(`[name="who"][value="${i.who}"]`, t)?.dataset, sizeWords = (i, t) => (i.who ? `${choice(i, t)?.words}, ${i.size} ${$(`.sizes-${i.who}`, t)?.dataset.unit}` : i.size);
+  const choice = (i, t) => $(`[name="who"][value="${i.who}"]`, t)?.dataset, sizeWords = (i, t) => $(`[name="size-adults"][value="${i.size}"]`, t)?.dataset.words ?? (i.who ? `${choice(i, t)?.words}, ${i.size} ${$(`.sizes-${i.who}`, t)?.dataset.unit}` : i.size);
 
   function draw() {
-    const count = items.reduce((n, i) => n + i.n, 0), sum = items.reduce((n, i) => n + i.n * price(i), 0);
+    const count = items.reduce((n, i) => n + i.n, 0);
     open.hidden = !count;
     open.classList.toggle('is-full', count > 0);
     const old = $('b', open), badge = old.cloneNode();
@@ -27,23 +29,23 @@
     $('.bag-empty').hidden = count > 0;
     $('.bag-end').hidden = !count;
     if ($('.bag-last')) $('.bag-last').hidden = true;
-    $('.bag-total b').textContent = `$${sum}`;
+    $('.bag-total b').textContent = money(sum());
     document.dispatchEvent(new CustomEvent('shop:changed')); // the payment adds the shipping to it
     $('.bag-list').replaceChildren(...items.map((i) => line(i)));
   }
 
   // One line of the bag: picture, name, how many, price. `paid`: the same in the order that is paid, there nothing can be changed any more
   function line(i, paid) {
-    const row = $('template', bag).content.firstElementChild.cloneNode(true), t = thing(i.id), pic = $(i.what ? `.garment-${i.what}` : '.thing-pic, .turntable > img', t)?.cloneNode(true);
+    const row = $('template', bag).content.firstElementChild.cloneNode(true), t = thing(i.id), pic = $(i.what ? `.garment-${i.what}` : i.pick ? `[data-pick="${i.pick}"]` : '.thing-pic, .turntable > img', t)?.cloneNode(true);
     const [less, more] = $$('.bag-count button', row), change = (n) => { i.n += n; items = items.filter((x) => x.n > 0); save(); draw(); };
     if (pic) $('.bag-pic', row).append(pic);
     if (i.lang) $('.bag-pic', row).dataset.ask = i.lang;
     if (i.who) $('.bag-pic', row).classList.add(`for-${i.who}`);
     if (i.color) $('.bag-pic', row).classList.add(`cloth-${i.color}`);
     $('strong', row).textContent = t.dataset.name;
-    $('.bag-words > span', row).textContent = [choice(i, t)?.kind ?? what(i, t)?.words ?? t.dataset.kind, $(`[name="color"][value="${i.color}"]`, t)?.dataset.words, sizeWords(i, t), $(`option[value="${i.lang}"]`, t)?.textContent].filter(Boolean).join(', ');
+    $('.bag-words > span', row).textContent = [choice(i, t)?.kind ?? what(i, t)?.words ?? t.dataset.kind, pick(i, t)?.words, $(`[name="color"][value="${i.color}"]`, t)?.dataset.words, sizeWords(i, t), $(`option[value="${i.lang}"]`, t)?.textContent].filter(Boolean).join(', ');
     $('.bag-count b', row).textContent = paid ? `× ${i.n}` : i.n;
-    $('.bag-price', row).textContent = `$${i.n * ((paid && i.cost) || price(i))}`; // `cost`: what it cost when it was ordered
+    $('.bag-price', row).textContent = money(cents(i.n * ((paid && i.cost) || price(i)))); // `cost`: what it cost when it was ordered
     if (paid) { [less, more, $('.bag-out', row)].forEach((b) => b.remove()); return row; }
     less.addEventListener('click', () => change(-1));
     more.addEventListener('click', () => change(1));
@@ -54,7 +56,7 @@
   $$('.thing').forEach((t) => {
     t.addEventListener('submit', (e) => {
       e.preventDefault();
-      const form = new FormData(t), one = { id: t.dataset.id, color: form.get('color') ?? undefined, what: form.get('what') ?? undefined, ...fit(form), lang: form.get('lang') ?? undefined, n: 1 }, there = items.find((i) => same(i, one));
+      const form = new FormData(t), one = { id: t.dataset.id, color: form.get('color') ?? undefined, what: form.get('what') ?? undefined, pick: form.get('pick') ?? undefined, ...fit(form), lang: form.get('lang') ?? undefined, n: 1 }, there = items.find((i) => same(i, one));
       if (there) there.n++; else items.push(one);
       save();
       draw();
@@ -74,10 +76,17 @@
   $('.bag-close').addEventListener('click', () => bag.close());
   bag.addEventListener('click', (e) => { if (e.target === bag) bag.close(); });
   // For the payment: what is in the bag, and the lines of an order that is paid. After it, the bag is empty
-  window.blinkShop = { order: () => ({ items, key: JSON.stringify(items), usd: items.reduce((n, i) => n + i.n * price(i), 0), parts: items.map((i) => ({ kind: thing(i.id).dataset.ship, n: i.n })) }), lines: (key) => JSON.parse(key).filter((i) => thing(i.id)).map((i) => line(i, true)) };
+  window.blinkShop = { order: () => ({ items, key: JSON.stringify(items), usd: sum(), parts: items.map((i) => ({ kind: thing(i.id).dataset.ship, n: i.n })) }), lines: (key) => JSON.parse(key).filter((i) => thing(i.id)).map((i) => line(i, true)) };
   document.addEventListener('shop:paid', () => { if (items.length) { items = []; save(); draw(); } });
   // The last step while the shop isn't open: nothing is ordered yet, and the bag says so
   if ($('.bag-last')) $('.bag-pay').addEventListener('click', () => { const last = $('.bag-last'); last.hidden = false; last.scrollIntoView({ block: 'end' }); });
+
+  // Not every design comes in every size: what is sold out at the partner can't be chosen
+  $$('.picks').forEach((p) => {
+    const sizes = $$('[name="size-adults"]', p.closest('.thing')), look = () => { const has = $(':checked', p).dataset.in?.split(' '); if (!has) return; sizes.forEach((s) => { s.disabled = !has.includes(s.value); }); if (!sizes.some((s) => s.checked && !s.disabled)) sizes.find((s) => !s.disabled).checked = true; };
+    p.addEventListener('change', look);
+    look();
+  });
 
   // The question on the shirt changes with the language
   $$('.thing select[name="lang"]').forEach((s) => s.addEventListener('change', () => { s.form.dataset.ask = s.value; }));
