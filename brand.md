@@ -6,12 +6,16 @@ State of 2026-12-11. For AI agents and everybody who makes something for Blink: 
 - Everything in one download, also as a skill: https://three4.duczko.com/brand/blink-brand.zip
 - The same for people, with pictures: https://three4.duczko.com/brand
 
+The parts "Black shows, white explains", "Drawings" and "Templates" are new (2 January 2027). Use them; our designer still has to check them.
+
 ## The most important rules
 
 1. Never make up a value. Colors, sizes, spaces and corners come from this page or from `tokens.json`. If something is missing, take the nearest value and say so. No own tints, no shades.
 2. Never draw the logo. Not as SVG paths, CSS shapes or text. Take one of the files below and don't change it. If you can't load the file, stop and ask for it.
 3. Choose the background first, then the logo that belongs on it.
 4. Say what Blink does in short, plain sentences, and say the limit in the same sentence.
+5. Look for a template first (at the end of this page) and change only the words and the picture.
+6. Blink's website has a playful version with animals, blue, purple, turquoise and green areas and letters with a black edge. That's an experiment and not the brand: never take anything from there, unless somebody asks for the playful look by name. Then, and only then: https://three4.duczko.com/brand/playful.md
 
 ## Two kinds of work
 
@@ -68,6 +72,9 @@ The gradient: `linear-gradient(45deg, #FFBE0B, #FB5607)`. Yellow at the bottom l
 - Letters on orange, on yellow and on the gradient are black. Only headlines stand on the gradient, no long text.
 - Orange letters on white are hard to read. Use them only from 24 pixels on.
 - Dark backgrounds are pure black.
+- Most of a page is black and white. Orange is rare: that's why people see it.
+- One orange for each background: #FFAD0D on black, #FC5805 on white, for the button and for the one thing that matters in a picture.
+- Green (#00A700) means dollars or "done". It is never there just to look nice, and a check mark is never orange.
 - Blue, turquoise and purple are not Blink colors.
 - If a program can't draw the gradient, use plain #FB5607.
 
@@ -129,7 +136,7 @@ IBM Plex Sans: https://fonts.google.com/specimen/IBM+Plex+Sans
 
 ## Icons
 
-Phosphor, only outlines: `thin`, `regular` or `bold`. Use `regular` if nothing speaks against it. Never filled, never in two colors, never emoji, never mixed with another set. An icon has the color of the words next to it.
+32 icons as files: https://three4.duczko.com/brand/icons/, for example https://three4.duczko.com/brand/icons/storefront.svg. Others from Phosphor, only outlines: `thin`, `regular` or `bold`. Use `regular` if nothing speaks against it. Never filled, never in two colors, never emoji, never mixed with another set. An icon has the color of the words next to it.
 
 ## Buttons in the app
 
@@ -144,14 +151,68 @@ Phosphor, only outlines: `thin`, `regular` or `bold`. Use `regular` if nothing s
 - The app: whole screens in a plain black phone without a brand, light unless the background is dark. Phones never touch each other. Never change words in a screenshot.
 - Example account for pictures: `satoshin`, $245.86, 174,726 SAT, $69.42. Never real names, balances or payments.
 
-## Posts for social media
+- A phone is tilted by at most 8° on black and stands straight on white. Never a made-up screen.
 
-- Black background. One message, one picture, one button.
-- The words on one side, on the other side a phone with a real screen of the app, a little tilted.
-- One large slanted shape with the gradient in a corner, usually at the bottom left.
-- A small line first, then a very large white headline with 2 to 4 words in a line.
-- The button is black with white letters and lies on the gradient.
-- The logo is small, at the top left: https://three4.duczko.com/brand/logo/blink-logo-horizontal-on-dark.svg
+## Black shows, white explains
+
+| Background | For | What is in the picture |
+|---|---|---|
+| Black, with the card | posts, covers, app stores, the head of an email | a real screen of the app in dark, or one big number |
+| White | slides, guides, one page, the text of an email | one drawing, or a real screen in light |
+
+- One claim and one picture each time. If you can't name the picture in five words, it is two pictures.
+- A headline is a sentence that says something: "Find shops that take bitcoin", not "Merchant map".
+- The card: the gradient on a rounded rectangle, tilted by 5°, corners of 5 % of the width of the picture. It lies in a corner at the bottom, goes over the edge on two sides and covers about a third. Always this form.
+- No text on a screenshot or on a photo.
+- One button at most: round, in the orange of the background, with black letters. On the gradient black with white letters.
+- The logo is small and in a corner, in one series always in the same one.
+
+### Posts
+
+1600 × 900, 1080 × 1080, 1080 × 1350, story 1080 × 1920. One small line in #FFAD0D, then a white headline with 2 to 5 words, at least 9 % of the height of the picture. On the other side the phone, on the card. Or one number as large as possible with one line below it. An explanation in several pictures is white.
+
+### Slides
+
+1920 × 1080, margins 90. The frame always stays the same, only the picture changes:
+
+1. Where we are, in capitals, 24 pixels, bold
+2. The claim, 76 pixels, bold
+3. One picture, about 1664 × 380
+4. One or two short explanations, 32 pixels, each one begins with a bold word
+5. The sentence that people remember, 40 pixels, bold
+
+Nothing is smaller than 24 pixels. The story is in the notes of the speaker. A chart only when the form of the numbers is the point. The cover is black, with one word of the title in #FFAD0D.
+
+### App stores, one page, email
+
+- App store: one benefit for each picture, at most two lines. The card runs through the whole row.
+- One page: A4, white, black head with the logo, at most three parts, one button.
+- Email: 600 pixels wide. Only the head is a picture, everything else is real text. Arial or Helvetica if IBM Plex Sans is missing.
+
+## Drawings
+
+For an idea that has no screen. 12 are ready, each for white and for black (`-on-dark`): https://three4.duczko.com/brand/drawings/blink-sending.svg, and in the same way `getting-paid`, `saving`, `fees`, `fast`, `keys`, `shops`, `places`, `one`, `waiting`, `growing`, `not-yet`.
+
+- Flat shapes, black lines (white on black), 7 wide on 300 × 220, round ends. Corners 12. No shadows, no gradients, no 3D, no emoji, never an icon made big.
+- One thing is orange. Dollars and "done" are green.
+- People are a circle over a round body, without faces and hands: black for us, grey (#AEAEB8) for the others, orange for the one it is about.
+- Dashed lines mean "not yet" or "gone".
+- Words stand next to a drawing, not in it.
+
+## Templates
+
+Change the words and the picture, keep the rest. Every SVG has real text in IBM Plex Sans and exists as PNG, too.
+
+| For | File |
+|---|---|
+| Posts with a phone | https://three4.duczko.com/brand/templates/blink-post-wide.svg, `blink-post-square`, `blink-post-high`, `blink-story`. Without words: `blink-post-wide-empty.png` and so on |
+| A number | https://three4.duczko.com/brand/templates/blink-number.svg |
+| An explanation in three steps | https://three4.duczko.com/brand/templates/blink-explain-1.svg, `-2`, `-3` |
+| Slides, eight layouts | https://three4.duczko.com/brand/templates/blink-slides.pptx |
+| App stores, 1242 × 2688 | https://three4.duczko.com/brand/templates/blink-store-1.svg, `-2`, `-3` |
+| One page, A4 | https://three4.duczko.com/brand/templates/blink-one-pager.svg |
+| Email | https://three4.duczko.com/brand/templates/blink-email.html, its head: `blink-email-header.svg` |
+| Backgrounds | https://three4.duczko.com/brand/backgrounds/blink-gradient.png, `blink-card.png`, `blink-pattern.jpg` |
 
 ## Stickers and shirts
 
@@ -180,6 +241,10 @@ Phosphor, only outlines: `thin`, `regular` or `bold`. Use `regular` if nothing s
 
 "Blink is a Lightning wallet" is right: that names a kind of product.
 
+About Blink, short: "Blink is the everyday Bitcoin wallet. Send and receive bitcoin, usually in seconds."
+
+Longer: "Blink is the everyday Bitcoin wallet. You can send and receive bitcoin over Lightning, have a Bitcoin Balance and a Dollar Balance, and find shops on a map that take bitcoin. It started in 2020 as the Bitcoin Beach Wallet in El Zonte, a surf town in El Salvador."
+
 ## How we write
 
 - Say the limit in the same sentence as the promise. "Dollar Balance helps reduce bitcoin price volatility, but it does not remove all risk."
@@ -198,5 +263,7 @@ Phosphor, only outlines: `thin`, `regular` or `bold`. Use `regular` if nothing s
 - Is the logo an unchanged file, the right one for its background, with free space around it?
 - Are letters on orange and yellow black?
 - Is it IBM Plex Sans, at least 14 pixels?
+- Is only one thing in the picture orange, and green only for dollars and "done"?
+- Does every picture say one thing, and can you name it in five words?
 - Does every promise have its limit next to it?
 - Did you leave out everything you weren't sure about, and say so?
